@@ -1,0 +1,49 @@
+#include <Arduino.h>
+#include <U8g2lib.h>
+#include <SPI.h>
+
+// Configure these pins to match your wiring
+// Suggested defaults for ESP32-S3 devkit: SCK=18, MOSI=23, CS=5, DC=16, RESET=17
+#define OLED_CS    5
+#define OLED_DC    16
+#define OLED_RST   17
+// Explicit SPI pin (use hardware SPI for MOSI/MISO)
+#define OLED_SCK   18
+#define OLED_MOSI  13
+
+U8G2_SSD1306_128X64_NONAME_F_4W_HW_SPI u8g2(U8G2_R0, /* cs=*/ OLED_CS, /* dc=*/ OLED_DC, /* reset=*/ OLED_RST);
+
+void setup() {
+  Serial.begin(115200);
+  delay(100);
+
+  Serial.println("\n\n=== SSD1309 SPI Initialization ===");
+
+  // Initialize SPI bus with explicit MOSI on GPIO13 (module SDA -> MOSI)
+  SPI.begin(OLED_SCK, -1, OLED_MOSI, OLED_CS);
+  Serial.printf("SPI initialized on SCK=%d MOSI=%d CS=%d\n", OLED_SCK, OLED_MOSI, OLED_CS);
+
+  // Initialize display
+  u8g2.begin();
+  Serial.println("u8g2 begin() called");
+  // Use a conservative bus clock for some SSD1309 modules (4 MHz)
+  u8g2.setBusClock(4000000);
+  Serial.println("u8g2 bus clock set to 4 MHz");
+
+  // Draw a test screen
+  u8g2.clearBuffer();
+  u8g2.setFont(u8g2_font_ncenB08_tr);
+  u8g2.drawStr(0, 12, "SSD1309 SPI OK");
+  u8g2.drawStr(0, 28, "128x64 Test");
+  u8g2.sendBuffer();
+
+  Serial.println("Display test drawn");
+}
+
+void loop() {
+  // simple animation: rotate text orientation every 2s
+  delay(2000);
+  u8g2.setContrast(0);
+  delay(200);
+  u8g2.setContrast(255);
+}
