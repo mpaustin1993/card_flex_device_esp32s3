@@ -194,12 +194,12 @@ void fetchCardData(String cardId) {
 
     if (!error) {
       const char* name = doc["name"];
-      const char* series = doc["series"];
+      const char* episode = doc["episode"];
       const char* priceStr = doc["price"];
 
       Serial.println(F("\n=== Card Info ==="));
       Serial.println(name ? name : "");
-      Serial.println(series ? series : "");
+      Serial.println(episode ? episode : "");
       Serial.println(priceStr ? priceStr : "");
 
       // Device is display-only; no BLE notify/send back to app
@@ -207,17 +207,17 @@ void fetchCardData(String cardId) {
       u8g2.clearBuffer();
       drawCornerPokeballs();
       
-      // Display card name with medium font
+      // Display card name with smaller font
       const char* nameText = name ? name : "";
-      u8g2.setFont(u8g2_font_spleen8x16_mr);
+      u8g2.setFont(u8g2_font_6x10_mr);
       int16_t nameX = (SCREEN_WIDTH - u8g2.getStrWidth(nameText)) / 2;
-      u8g2.drawStr(nameX, 20, nameText);
+      u8g2.drawStr(nameX, 18, nameText);
       
-      // Series in medium font
-      const char* seriesText = series ? series : "";
-      u8g2.setFont(u8g2_font_spleen8x16_mr);
-      int16_t seriesX = (SCREEN_WIDTH - u8g2.getStrWidth(seriesText)) / 2;
-      u8g2.drawStr(seriesX, 34, seriesText);
+      // Episode with smaller font
+      const char* episodeText = episode ? episode : "";
+      u8g2.setFont(u8g2_font_6x10_mr);
+      int16_t episodeX = (SCREEN_WIDTH - u8g2.getStrWidth(episodeText)) / 2;
+      u8g2.drawStr(episodeX, 30, episodeText);
       
       // Draw horizontal separator line
       u8g2.drawLine(8, 38, SCREEN_WIDTH - 8, 38);
