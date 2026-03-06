@@ -293,10 +293,10 @@ void setup() {
     fetchRequested = true; // fetch on boot
   }
   
-  // Hard-coded test for cardId (uncomment to test with a specific card without needing the app)
-  currentCardId = "21485";
-  fetchRequested = true;
-  Serial.printf("Hard-coded test: fetching card ID: %s\n", currentCardId.c_str());
+  // DEBUG: Hard-coded test for cardId (uncomment to test with a specific card without needing the app) ***
+  // currentCardId = "21485";
+  // fetchRequested = true;
+  // Serial.printf("Hard-coded test: fetching card ID: %s\n", currentCardId.c_str());
 
   // Initialize SPI bus for OLED (HSPI: SCK=14, MOSI=13, CS=15)
   SPI.begin(OLED_SCK, -1, OLED_MOSI, OLED_CS);
