@@ -194,12 +194,12 @@ void fetchCardData(String cardId) {
 
     if (!error) {
       const char* name = doc["name"];
-      const char* series = doc["series"];
+      const char* episode = doc["episode"];
       const char* priceStr = doc["price"];
 
       Serial.println(F("\n=== Card Info ==="));
       Serial.println(name ? name : "");
-      Serial.println(series ? series : "");
+      Serial.println(episode ? episode : "");
       Serial.println(priceStr ? priceStr : "");
 
       // Device is display-only; no BLE notify/send back to app
@@ -207,17 +207,35 @@ void fetchCardData(String cardId) {
       u8g2.clearBuffer();
       drawCornerPokeballs();
       
-      // Display card name with medium font
+      // Display card name with smaller font
       const char* nameText = name ? name : "";
-      u8g2.setFont(u8g2_font_spleen8x16_mr);
+      u8g2.setFont(u8g2_font_6x10_mr);
       int16_t nameX = (SCREEN_WIDTH - u8g2.getStrWidth(nameText)) / 2;
-      u8g2.drawStr(nameX, 20, nameText);
+      u8g2.drawStr(nameX, 18, nameText);
       
-      // Series in medium font
-      const char* seriesText = series ? series : "";
-      u8g2.setFont(u8g2_font_spleen8x16_mr);
-      int16_t seriesX = (SCREEN_WIDTH - u8g2.getStrWidth(seriesText)) / 2;
-      u8g2.drawStr(seriesX, 34, seriesText);
+      // Episode with adaptive font sizing
+      const char* episodeText = episode ? episode : "";
+      const int16_t maxWidth = SCREEN_WIDTH - 16; // Leave margin for pokeballs
+      
+      // Try fonts from largest to smallest until it fits
+      u8g2.setFont(u8g2_font_6x10_mr);
+      int16_t episodeWidth = u8g2.getStrWidth(episodeText);
+      int16_t episodeY = 30;
+      
+      if (episodeWidth > maxWidth) {
+        u8g2.setFont(u8g2_font_5x7_mr);
+        episodeWidth = u8g2.getStrWidth(episodeText);
+        episodeY = 29;
+      }
+      
+      if (episodeWidth > maxWidth) {
+        u8g2.setFont(u8g2_font_4x6_mr);
+        episodeWidth = u8g2.getStrWidth(episodeText);
+        episodeY = 28;
+      }
+      
+      int16_t episodeX = (SCREEN_WIDTH - episodeWidth) / 2;
+      u8g2.drawStr(episodeX, episodeY, episodeText);
       
       // Draw horizontal separator line
       u8g2.drawLine(8, 38, SCREEN_WIDTH - 8, 38);
@@ -274,6 +292,11 @@ void setup() {
     currentCardId = savedCard;
     fetchRequested = true; // fetch on boot
   }
+  
+  // DEBUG: Hard-coded test for cardId (uncomment to test with a specific card without needing the app) ***
+  // currentCardId = "21485";
+  // fetchRequested = true;
+  // Serial.printf("Hard-coded test: fetching card ID: %s\n", currentCardId.c_str());
 
   // Initialize SPI bus for OLED (HSPI: SCK=14, MOSI=13, CS=15)
   SPI.begin(OLED_SCK, -1, OLED_MOSI, OLED_CS);
