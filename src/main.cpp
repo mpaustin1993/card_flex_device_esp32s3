@@ -23,12 +23,14 @@ const char* API_BASE = "https://card-flex-proxy-459352817410.europe-west1.run.ap
 const char* PROXY_BEARER = "card-flex-proxy-key";
 
 // Global variables
-String currentCardId = "";  // No default card
+String currentCardId = "";
+String currentGradingCompany = "";
+String currentGrade = "";
 bool deviceConnected = false;
 volatile bool fetchRequested = false;
 Preferences prefs;
 // forward declaration so callbacks can call it before it's defined
-void fetchCardData(String cardId);
+void fetchCardData(String cardId, String gradingCompany, String grade);
 String deviceNameStr = "";
 
 // OLED display settings (SPI)
@@ -58,16 +60,25 @@ class MyServerCallbacks: public BLEServerCallbacks {
   }
 };
 
-// BLE Characteristic Callbacks - Receive Card ID from app
+// BLE Characteristic Callbacks - Receive card payload from app: <card_id>|<grading_company>|<grade>
 class CardIdCallbacks: public BLECharacteristicCallbacks {
   void onWrite(BLECharacteristic *pCharacteristic) {
     String value = pCharacteristic->getValue().c_str();
     if (value.length() > 0) {
-      currentCardId = value;
-      // persist card id to NVS
-      prefs.putString("cardid", value);
-      Serial.printf("Saved Card ID: %s\n", value.c_str());
-      Serial.printf("Received Card ID (deferred fetch): %s\n", currentCardId.c_str());
+      int sep1 = value.indexOf('|');
+      int sep2 = (sep1 >= 0) ? value.indexOf('|', sep1 + 1) : -1;
+      if (sep1 < 0 || sep2 < 0) {
+        Serial.println("BLE write: invalid format, expected <card_id>|<grading_company>|<grade>");
+        return;
+      }
+      currentCardId = value.substring(0, sep1);
+      currentGradingCompany = value.substring(sep1 + 1, sep2);
+      currentGrade = value.substring(sep2 + 1);
+      prefs.putString("cardid", currentCardId);
+      prefs.putString("gradco", currentGradingCompany);
+      prefs.putString("grade", currentGrade);
+      Serial.printf("Received: card=%s company=%s grade=%s\n",
+        currentCardId.c_str(), currentGradingCompany.c_str(), currentGrade.c_str());
       fetchRequested = true; // defer actual fetch to main loop to avoid BLE callback deadlock
     }
   }
@@ -144,7 +155,7 @@ void drawCornerPokeballs() {
   drawPixelPokeball(SCREEN_WIDTH - 6, SCREEN_HEIGHT - 6); // Bottom-right
 }
 
-void fetchCardData(String cardId) {
+void fetchCardData(String cardId, String gradingCompany, String grade) {
 
   u8g2.clearBuffer();
   drawCornerPokeballs();
@@ -157,7 +168,10 @@ void fetchCardData(String cardId) {
   u8g2.drawStr(x2, 40, msg2);
   u8g2.sendBuffer();
 
-  String apiUrl = String(API_BASE) + cardId;
+  String apiUrl = String(API_BASE) + cardId + "?grading_company=" + gradingCompany;
+  if (!gradingCompany.equalsIgnoreCase("raw")) {
+    apiUrl += "&grade=" + grade;
+  }
 
   WiFiClientSecure client;
   client.setInsecure(); // skip cert verification for now
@@ -207,43 +221,49 @@ void fetchCardData(String cardId) {
       u8g2.clearBuffer();
       drawCornerPokeballs();
       
-      // Display card name with smaller font
+      const int16_t maxWidth = SCREEN_WIDTH - 16; // Leave margin for pokeballs
+
+      // Card name (row 1)
       const char* nameText = name ? name : "";
       u8g2.setFont(u8g2_font_6x10_mr);
       int16_t nameX = (SCREEN_WIDTH - u8g2.getStrWidth(nameText)) / 2;
-      u8g2.drawStr(nameX, 18, nameText);
-      
-      // Episode with adaptive font sizing
+      u8g2.drawStr(nameX, 14, nameText);
+
+      // Episode (row 2) with adaptive font sizing
       const char* episodeText = episode ? episode : "";
-      const int16_t maxWidth = SCREEN_WIDTH - 16; // Leave margin for pokeballs
-      
-      // Try fonts from largest to smallest until it fits
-      u8g2.setFont(u8g2_font_6x10_mr);
+      u8g2.setFont(u8g2_font_5x7_mr);
       int16_t episodeWidth = u8g2.getStrWidth(episodeText);
-      int16_t episodeY = 30;
-      
-      if (episodeWidth > maxWidth) {
-        u8g2.setFont(u8g2_font_5x7_mr);
-        episodeWidth = u8g2.getStrWidth(episodeText);
-        episodeY = 29;
-      }
-      
       if (episodeWidth > maxWidth) {
         u8g2.setFont(u8g2_font_4x6_mr);
         episodeWidth = u8g2.getStrWidth(episodeText);
-        episodeY = 28;
       }
-      
       int16_t episodeX = (SCREEN_WIDTH - episodeWidth) / 2;
-      u8g2.drawStr(episodeX, episodeY, episodeText);
-      
+      u8g2.drawStr(episodeX, 24, episodeText);
+
+      // Grading info (row 3) e.g. "PSA 10" or "Raw" for ungraded cards
+      char gradeText[32];
+      if (gradingCompany.equalsIgnoreCase("raw")) {
+        snprintf(gradeText, sizeof(gradeText), "Raw");
+      } else {
+        String gradingCompanyUpper = gradingCompany;
+        gradingCompanyUpper.toUpperCase();
+        snprintf(gradeText, sizeof(gradeText), "%s %s", gradingCompanyUpper.c_str(), grade.c_str());
+      }
+      u8g2.setFont(u8g2_font_6x10_mr);
+      int16_t gradeWidth = u8g2.getStrWidth(gradeText);
+      if (gradeWidth > maxWidth) {
+        u8g2.setFont(u8g2_font_5x7_mr);
+        gradeWidth = u8g2.getStrWidth(gradeText);
+      }
+      int16_t gradeX = (SCREEN_WIDTH - gradeWidth) / 2;
+      u8g2.drawStr(gradeX, 37, gradeText);
+
       // Draw horizontal separator line
-      u8g2.drawLine(8, 38, SCREEN_WIDTH - 8, 38);
-      
-      // Price section with medium font and dollar sign
+      u8g2.drawLine(8, 43, SCREEN_WIDTH - 8, 43);
+
+      // Price section (row 4)
       const char* priceText = priceStr ? priceStr : "0.00";
       char priceWithDollar[32];
-      // Check if price already has dollar sign
       if (priceText[0] == '$') {
         snprintf(priceWithDollar, sizeof(priceWithDollar), "%s", priceText);
       } else {
@@ -252,7 +272,7 @@ void fetchCardData(String cardId) {
       u8g2.setFont(u8g2_font_spleen8x16_mr);
       int16_t priceWidth = u8g2.getStrWidth(priceWithDollar);
       int16_t priceX = (SCREEN_WIDTH - priceWidth) / 2;
-      u8g2.drawStr(priceX, 52, priceWithDollar);
+      u8g2.drawStr(priceX, 56, priceWithDollar);
       
       u8g2.sendBuffer();
     } else {
@@ -284,12 +304,15 @@ void setup() {
   delay(2000);
   Serial.println(F("\n\n=== OLED Diagnostic Test ==="));
 
-  // Initialize Preferences (NVS) and load saved Card ID if present
+  // Initialize Preferences (NVS) and load saved card payload if present
   prefs.begin("flexbox", false);
   String savedCard = prefs.getString("cardid", "");
   if (savedCard.length() > 0) {
-    Serial.printf("Loaded saved Card ID: %s\n", savedCard.c_str());
     currentCardId = savedCard;
+    currentGradingCompany = prefs.getString("gradco", "");
+    currentGrade = prefs.getString("grade", "");
+    Serial.printf("Loaded saved: card=%s company=%s grade=%s\n",
+      currentCardId.c_str(), currentGradingCompany.c_str(), currentGrade.c_str());
     fetchRequested = true; // fetch on boot
   }
   
@@ -415,7 +438,7 @@ void loop() {
   if (fetchRequested) {
     fetchRequested = false;
     if (currentCardId.length() > 0) {
-      fetchCardData(currentCardId);
+      fetchCardData(currentCardId, currentGradingCompany, currentGrade);
     }
   }
   delay(10);
