@@ -331,7 +331,7 @@ void setup() {
   // wm.resetSettings();
   
   // Try to connect to saved WiFi, or start AP for configuration (no password)
-  bool res = wm.autoConnect("Card Flex");
+  bool res = wm.autoConnect("Flex Box");
   
   if(!res) {
     Serial.println(F("Failed to connect"));
@@ -365,7 +365,7 @@ void setup() {
   // Initialize BLE with unique device name
   Serial.println("Starting BLE...");
   uint64_t chipid = ESP.getEfuseMac();
-  String deviceName = "Card Flex " + String((uint16_t)(chipid >> 32), HEX);
+  String deviceName = "Flex Box " + String((uint16_t)(chipid >> 32), HEX);
   deviceName.toUpperCase();
   
   deviceNameStr = deviceName;

@@ -97,7 +97,7 @@ void createBLE() {
   BLEAdvertisementData advData;
   BLEAdvertisementData scanResp;
   pAdvertising->addServiceUUID(BLEUUID(SERVICE_UUID));
-  std::string mfr = "CardFlex;fw=v0.1";
+  std::string mfr = "FlexBox;fw=v0.1";
   advData.setManufacturerData(mfr);
   scanResp.setName(deviceNameStr.c_str());
   pAdvertising->setAdvertisementData(advData);
@@ -285,7 +285,7 @@ void setup() {
   Serial.println(F("\n\n=== OLED Diagnostic Test ==="));
 
   // Initialize Preferences (NVS) and load saved Card ID if present
-  prefs.begin("cardflex", false);
+  prefs.begin("flexbox", false);
   String savedCard = prefs.getString("cardid", "");
   if (savedCard.length() > 0) {
     Serial.printf("Loaded saved Card ID: %s\n", savedCard.c_str());
@@ -354,7 +354,7 @@ void setup() {
   // wm.resetSettings();
   
   // Try to connect to saved WiFi, or start AP for configuration (no password)
-  bool res = wm.autoConnect("Card Flex");
+  bool res = wm.autoConnect("Flex Box");
   
   if(!res) {
     Serial.println(F("Failed to connect"));
@@ -388,7 +388,7 @@ void setup() {
   // Initialize BLE with unique device name
   Serial.println("Starting BLE...");
   uint64_t chipid = ESP.getEfuseMac();
-  String deviceName = "Card Flex " + String((uint16_t)(chipid >> 32), HEX);
+  String deviceName = "Flex Box " + String((uint16_t)(chipid >> 32), HEX);
   deviceName.toUpperCase();
   
   deviceNameStr = deviceName;
