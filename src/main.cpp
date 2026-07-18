@@ -3,6 +3,7 @@
 #include "EPD_2in13g_V2.h"
 #include "GUI_Paint.h"
 #include <WiFiSetup/WiFiSetup.h>
+#include <Paint/Paint.h>
 
 // Waveshare 2.13" e-Paper HAT (G) V2, 250x122, Red/Yellow/Black/White
 // Board: Lonely Binary ESP32-S3 N16R8 2.54mm Expansion Board
@@ -13,22 +14,6 @@
 // once; V2's init sequence is much shorter than V1's - just reset, busy,
 // resolution, and power-on, no PSR/PWRR/POFS/BTST_P/CDI/TCON commands).
 // Pins are remapped in DEV_Config.h to this board's verified-safe wiring.
-
-UBYTE *BlackImage = NULL;
-
-void clearPaint() {
-  Paint_Clear(EPD_2IN13G_V2_WHITE);
-}
-
-void draw(UWORD Xstart, UWORD Ystart, const char * drawString) {
-  Paint_DrawString_EN(Xstart, Ystart, drawString, &Font16, EPD_2IN13G_V2_BLACK, EPD_2IN13G_V2_WHITE);
-}
-
-void clearPaintDrawAndDisplay(UWORD Xstart, UWORD Ystart, const char * drawString) {
-  clearPaint();
-  draw(Xstart, Ystart, drawString);
-  EPD_2IN13G_V2_Display(BlackImage);
-}
 
 void setup() {
   Serial.begin(115200);  
