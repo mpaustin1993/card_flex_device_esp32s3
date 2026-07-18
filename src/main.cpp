@@ -2,7 +2,7 @@
 #include "DEV_Config.h"
 #include "EPD_2in13g_V2.h"
 #include "GUI_Paint.h"
-#include <WiFiSetup/WiFiSetup.h>
+#include <WiFi/WiFi.h>
 #include <Paint/Paint.h>
 #include <Image/Image.h>
 
@@ -28,16 +28,22 @@ void setup() {
 
   // Initialize device image
   Image_Init();
+  clearPaintDrawAndDisplay(20, 60, "Welcome to Flex Box!");
 
   // --- WiFi Start ---
+
+  // Uncomment to reset saved WiFi credentials (for testing)
+  resetWiFiSettings();
+  WiFi.mode(WIFI_STA);  
   
   // Check if WiFi credentials are saved
-  if(!hasSavedWifiCredentials()) {
+  if(!hasSavedWiFiCredentials()) {
     clearPaint();
     draw(20, 30, "Please refer to");
     draw(20, 50, "instructions to");
     draw(20, 70, "setup WiFi.");
     EPD_2IN13G_V2_Display(BlackImage);
+    return;
   } else {
     // Has saved credentials - show connecting message
     clearPaintDrawAndDisplay(20, 60, "Connecting to Wifi...");

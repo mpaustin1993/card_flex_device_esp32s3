@@ -8,5 +8,6 @@
 extern WiFiManager wm;
 extern const char* customCSS;
 
-bool hasSavedWifiCredentials();
+void resetWiFiSettings();
+bool hasSavedWiFiCredentials();
 bool connectToWiFi();

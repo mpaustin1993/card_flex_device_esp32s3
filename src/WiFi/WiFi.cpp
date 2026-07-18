@@ -1,4 +1,4 @@
-#include "WiFiSetup.h"
+#include "WiFi.h"
 
 WiFiManager wm;
 
@@ -8,7 +8,11 @@ const char* customCSS = "<style>"
 "button:hover{background:#FFC700;}"
 "</style>";
 
-bool hasSavedWifiCredentials() {
+void resetWiFiSettings() {
+    wm.resetSettings();
+}
+
+bool hasSavedWiFiCredentials() {
     return wm.getWiFiIsSaved();
 }
 
