@@ -1,4 +1,4 @@
-#include "InitializeImage.h"
+#include "Image.h"
 #include "EPD_2in13g_V2.h"
 #include "GUI_Paint.h"
 #include "Paint/Paint.h"
@@ -15,4 +15,9 @@ void Image_Init() {
     Paint_SetScale(4);
     Paint_SelectImage(BlackImage);
     clearPaint();
+}
+
+void FreeAndNullifyBlackImage() {
+    free(BlackImage);
+    BlackImage = NULL;
 }

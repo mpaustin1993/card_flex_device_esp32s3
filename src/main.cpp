@@ -4,7 +4,7 @@
 #include "GUI_Paint.h"
 #include <WiFiSetup/WiFiSetup.h>
 #include <Paint/Paint.h>
-#include <InitializeImage/InitializeImage.h>
+#include <Image/Image.h>
 
 // Waveshare 2.13" e-Paper HAT (G) V2, 250x122, Red/Yellow/Black/White
 // Board: Lonely Binary ESP32-S3 N16R8 2.54mm Expansion Board
@@ -53,20 +53,16 @@ void setup() {
   clearPaint();  
   draw(20, 45, "Connected to...");
   draw(20, 65, network_name.c_str());
+  EPD_2IN13G_V2_Display(BlackImage);
   
   delay(2000);
   
   Serial.println(F("WiFi connected!"));
   Serial.println(WiFi.localIP());
 
-  // --- WiFi End ---
+  // --- WiFi End ---  
 
-  Serial.println("Calling EPD_2IN13G_V2_Display() - this triggers the actual panel refresh...");  
-  EPD_2IN13G_V2_Display(BlackImage);
-    
-
-  free(BlackImage);
-  BlackImage = NULL;
+  FreeAndNullifyBlackImage();
 
   Serial.println("Going to sleep...");
   EPD_2IN13G_V2_Sleep();
