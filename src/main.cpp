@@ -29,11 +29,12 @@ void setup() {
   // Initialize device image
   Image_Init();
   clearPaintDrawAndDisplay(20, 60, "Welcome to Flex Box!");
+  delay(2000);
 
   // --- WiFi Start ---
 
   // Uncomment to reset saved WiFi credentials (for testing)
-  resetWiFiSettings();
+  // resetWiFiSettings();
   WiFi.mode(WIFI_STA);  
   
   // Check if WiFi credentials are saved
@@ -42,8 +43,7 @@ void setup() {
     draw(20, 30, "Please refer to");
     draw(20, 50, "instructions to");
     draw(20, 70, "setup WiFi.");
-    EPD_2IN13G_V2_Display(BlackImage);
-    return;
+    EPD_2IN13G_V2_Display(BlackImage);    
   } else {
     // Has saved credentials - show connecting message
     clearPaintDrawAndDisplay(20, 60, "Connecting to Wifi...");
