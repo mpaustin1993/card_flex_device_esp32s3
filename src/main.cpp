@@ -4,6 +4,7 @@
 #include "GUI_Paint.h"
 #include <WiFiSetup/WiFiSetup.h>
 #include <Paint/Paint.h>
+#include <InitializeImage/InitializeImage.h>
 
 // Waveshare 2.13" e-Paper HAT (G) V2, 250x122, Red/Yellow/Black/White
 // Board: Lonely Binary ESP32-S3 N16R8 2.54mm Expansion Board
@@ -17,32 +18,26 @@
 
 void setup() {
   Serial.begin(115200);  
-  Serial.println("\n\n=== e-Paper (G) V2 Waveshare reference driver test ===");
+  Serial.println("\n\n=== Welcome to Flex Box ===");
 
+  // Initialize device pintout
   DEV_Module_Init();
-
-  Serial.println("Calling EPD_2IN13G_V2_Init() - watch for the library's own "
-    "'e-Paper busy' / 'e-Paper busy release' lines...");
-  unsigned long t0 = millis();
+  
+  // Initialize Waveshare's EPD_2IN13G_V2 Driver
   EPD_2IN13G_V2_Init();
-  Serial.printf("\nEPD_2IN13G_V2_Init() returned after %lu ms. BUSY now reads %d\n",
-    millis() - t0, digitalRead(EPD_BUSY_PIN));
 
-  UWORD imageSize = ((EPD_2IN13G_V2_WIDTH % 4 == 0) ? (EPD_2IN13G_V2_WIDTH / 4) : (EPD_2IN13G_V2_WIDTH / 4 + 1)) * EPD_2IN13G_V2_HEIGHT;
-  BlackImage = (UBYTE *)malloc(imageSize);
-  if (BlackImage == NULL) {
-    Serial.println("Failed to allocate image buffer!");
-    return;
-  }
+  // Initialize device image
+  Image_Init();
 
-  Paint_NewImage(BlackImage, EPD_2IN13G_V2_WIDTH, EPD_2IN13G_V2_HEIGHT, 90, EPD_2IN13G_V2_WHITE);
-  Paint_SetScale(4);
-  Paint_SelectImage(BlackImage);
-  clearPaint();
+  // --- WiFi Start ---
   
   // Check if WiFi credentials are saved
   if(!hasSavedWifiCredentials()) {
-    clearPaintDrawAndDisplay(20, 60, "Please refer to instructions to setup WiFi.");    
+    clearPaint();
+    draw(20, 30, "Please refer to");
+    draw(20, 50, "instructions to");
+    draw(20, 70, "setup WiFi.");
+    EPD_2IN13G_V2_Display(BlackImage);
   } else {
     // Has saved credentials - show connecting message
     clearPaintDrawAndDisplay(20, 60, "Connecting to Wifi...");
@@ -64,11 +59,10 @@ void setup() {
   Serial.println(F("WiFi connected!"));
   Serial.println(WiFi.localIP());
 
-  Serial.println("Calling EPD_2IN13G_V2_Display() - this triggers the actual panel refresh...");
-  t0 = millis();
+  // --- WiFi End ---
+
+  Serial.println("Calling EPD_2IN13G_V2_Display() - this triggers the actual panel refresh...");  
   EPD_2IN13G_V2_Display(BlackImage);
-  Serial.printf("\nEPD_2IN13G_V2_Display() returned after %lu ms. BUSY now reads %d\n",
-    millis() - t0, digitalRead(EPD_BUSY_PIN));
     
 
   free(BlackImage);
