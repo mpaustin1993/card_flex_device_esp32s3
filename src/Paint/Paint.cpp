@@ -1,4 +1,5 @@
 #include "Paint.h"
+#include "EPD/EPD.h"
 
 UBYTE *BlackImage = NULL;
 
@@ -13,5 +14,5 @@ void draw(UWORD Xstart, UWORD Ystart, const char * drawString) {
 void clearPaintDrawAndDisplay(UWORD Xstart, UWORD Ystart, const char * drawString) {
   clearPaint();
   draw(Xstart, Ystart, drawString);
-  EPD_2IN13G_V2_Display(BlackImage);
+  EPD_Display(BlackImage);
 }

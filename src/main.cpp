@@ -2,8 +2,9 @@
 #include "DEV_Config.h"
 #include "EPD_2in13g_V2.h"
 #include "GUI_Paint.h"
-#include <WiFi/WiFi.h>
+#include <EPD/EPD.h>
 #include <Paint/Paint.h>
+#include <WiFi/WiFi.h>
 #include <Image/Image.h>
 
 // Waveshare 2.13" e-Paper HAT (G) V2, 250x122, Red/Yellow/Black/White
@@ -24,7 +25,7 @@ void setup() {
   DEV_Module_Init();
   
   // Initialize Waveshare's EPD_2IN13G_V2 Driver
-  EPD_2IN13G_V2_Init();
+  EPD_Init();
 
   // Initialize device image
   Image_Init();
@@ -43,7 +44,7 @@ void setup() {
     draw(20, 30, "Please refer to");
     draw(20, 50, "instructions to");
     draw(20, 70, "setup WiFi.");
-    EPD_2IN13G_V2_Display(BlackImage);    
+    EPD_Display(BlackImage);    
   } else {
     // Has saved credentials - show connecting message
     clearPaintDrawAndDisplay(20, 60, "Connecting to Wifi...");
@@ -59,7 +60,7 @@ void setup() {
   clearPaint();  
   draw(20, 45, "Connected to...");
   draw(20, 65, network_name.c_str());
-  EPD_2IN13G_V2_Display(BlackImage);
+  EPD_Display(BlackImage);
   
   delay(2000);
   
@@ -71,7 +72,7 @@ void setup() {
   FreeAndNullifyBlackImage();
 
   Serial.println("Going to sleep...");
-  EPD_2IN13G_V2_Sleep();
+  EPD_Sleep();
   Serial.println("Message drawn, display hibernating");
 }
 
