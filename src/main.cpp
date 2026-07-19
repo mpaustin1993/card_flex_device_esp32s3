@@ -1,21 +1,12 @@
 #include <Arduino.h>
+#include <Preferences.h>
 #include "DEV_Config.h"
 #include "EPD_2in13g_V2.h"
 #include "GUI_Paint.h"
-#include <EPD/EPD.h>
-#include <Paint/Paint.h>
-#include <WiFi/WiFi.h>
-#include <Image/Image.h>
-
-// Waveshare 2.13" e-Paper HAT (G) V2, 250x122, Red/Yellow/Black/White
-// Board: Lonely Binary ESP32-S3 N16R8 2.54mm Expansion Board
-//
-// Using Waveshare's own ESP32 reference driver (raw controller registers +
-// bit-banged software SPI + GUI_Paint) instead of GxEPD2. Confirmed via the
-// physical panel that this is V2 hardware (Waveshare revised this panel
-// once; V2's init sequence is much shorter than V1's - just reset, busy,
-// resolution, and power-on, no PSR/PWRR/POFS/BTST_P/CDI/TCON commands).
-// Pins are remapped in DEV_Config.h to this board's verified-safe wiring.
+#include "EPD/EPD.h"
+#include "Paint/Paint.h"
+#include "WiFi/WiFi.h"
+#include "Image/Image.h"
 
 void setup() {
   Serial.begin(115200);  
