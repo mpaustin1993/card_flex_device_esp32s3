@@ -1,6 +1,7 @@
 #include <ArduinoJson.h>
 #include "API/Config.h"
 #include "API/Fetch.h"
+#include "EPD/EPD.h"
 #include "Paint/Paint.h"
 #include "WiFi/WiFi.h"
 
@@ -58,18 +59,12 @@ void fetchCardData(String cardId, String gradingCompany, String grade) {
 
       // Card name (row 1)
       const char* nameText = name ? name : "";
-      clearPaint();      
+      clearPaint();
+      draw(20, 20, nameText);      
 
       // Episode (row 2) with adaptive font sizing
       const char* episodeText = episode ? episode : "";
-      u8g2.setFont(u8g2_font_5x7_mr);
-      int16_t episodeWidth = u8g2.getStrWidth(episodeText);
-      if (episodeWidth > maxWidth) {
-        u8g2.setFont(u8g2_font_4x6_mr);
-        episodeWidth = u8g2.getStrWidth(episodeText);
-      }
-      int16_t episodeX = (SCREEN_WIDTH - episodeWidth) / 2;
-      u8g2.drawStr(episodeX, 24, episodeText);
+      draw(20, 40, episodeText);
 
       // Grading info (row 3) e.g. "PSA 10" or "Raw" for ungraded cards
       char gradeText[32];
@@ -79,18 +74,8 @@ void fetchCardData(String cardId, String gradingCompany, String grade) {
         String gradingCompanyUpper = gradingCompany;
         gradingCompanyUpper.toUpperCase();
         snprintf(gradeText, sizeof(gradeText), "%s %s", gradingCompanyUpper.c_str(), grade.c_str());
-      }
-      u8g2.setFont(u8g2_font_6x10_mr);
-      int16_t gradeWidth = u8g2.getStrWidth(gradeText);
-      if (gradeWidth > maxWidth) {
-        u8g2.setFont(u8g2_font_5x7_mr);
-        gradeWidth = u8g2.getStrWidth(gradeText);
-      }
-      int16_t gradeX = (SCREEN_WIDTH - gradeWidth) / 2;
-      u8g2.drawStr(gradeX, 37, gradeText);
-
-      // Draw horizontal separator line
-      u8g2.drawLine(8, 43, SCREEN_WIDTH - 8, 43);
+      }      
+      draw(20, 60, gradeText);      
 
       // Price section (row 4)
       const char* priceText = priceStr ? priceStr : "0.00";
@@ -100,32 +85,20 @@ void fetchCardData(String cardId, String gradingCompany, String grade) {
       } else {
         snprintf(priceWithDollar, sizeof(priceWithDollar), "$%s", priceText);
       }
-      u8g2.setFont(u8g2_font_spleen8x16_mr);
-      int16_t priceWidth = u8g2.getStrWidth(priceWithDollar);
-      int16_t priceX = (SCREEN_WIDTH - priceWidth) / 2;
-      u8g2.drawStr(priceX, 56, priceWithDollar);
-      
-      u8g2.sendBuffer();
+      draw(20, 80, priceWithDollar);
+      EPD_Display(BlackImage);
+
     } else {
       Serial.printf("JSON Error: %s\n", error.c_str());
-      u8g2.clearBuffer();
-      drawCornerPokeballs();
-      u8g2.setFont(u8g2_font_spleen8x16_mr);
-      const char* msg = "Parse error";
-      int16_t x = (SCREEN_WIDTH - u8g2.getStrWidth(msg)) / 2;
-      u8g2.drawStr(x, 32, msg);
-      u8g2.sendBuffer();
+      clearPaintDrawAndDisplay(20, 60, "Parse error.");
     }
   } else {
     Serial.printf("HTTP Error: %d\n", httpCode);
-    u8g2.clearBuffer();
-    drawCornerPokeballs();
-    u8g2.setFont(u8g2_font_spleen8x16_mr);
+    clearPaint();
     char errMsg[32];
     snprintf(errMsg, sizeof(errMsg), "HTTP Err: %d", httpCode);
-    int16_t x = (SCREEN_WIDTH - u8g2.getStrWidth(errMsg)) / 2;
-    u8g2.drawStr(x, 32, errMsg);
-    u8g2.sendBuffer();
+    draw(20, 50, errMsg);
+    EPD_Display(BlackImage);
   }
   http.end(); 
 }

@@ -1,5 +1,3 @@
-#pragma once
-
 #include <Global/Global.h>
 
 // Global variables

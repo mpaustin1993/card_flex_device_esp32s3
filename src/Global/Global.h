@@ -4,9 +4,9 @@
 #include <Preferences.h>
 
 // Global variables
-String currentCardId;
-String currentGradingCompany;
-String currentGrade;
+extern String currentCardId;
+extern String currentGradingCompany;
+extern String currentGrade;
 
-volatile bool fetchRequested = false;
-Preferences prefs;
+extern volatile bool fetchRequested;
+extern Preferences prefs;

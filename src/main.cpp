@@ -3,14 +3,33 @@
 #include "DEV_Config.h"
 #include "EPD_2in13g_V2.h"
 #include "GUI_Paint.h"
+#include "Global/Global.h"
 #include "EPD/EPD.h"
 #include "Paint/Paint.h"
 #include "WiFi/WiFi.h"
 #include "Image/Image.h"
+#include "API/Fetch.h"
 
 void setup() {
   Serial.begin(115200);  
   Serial.println("\n\n=== Welcome to Flex Box ===");
+
+  // Initialize Preferences (NVS) and load saved card payload if present
+  prefs.begin("flexbox", false);
+  String savedCard = prefs.getString("cardid", "");
+  if (savedCard.length() > 0) {
+    currentCardId = savedCard;
+    currentGradingCompany = prefs.getString("gradco", "");
+    currentGrade = prefs.getString("grade", "");
+    Serial.printf("Loaded saved: card=%s company=%s grade=%s\n",
+      currentCardId.c_str(), currentGradingCompany.c_str(), currentGrade.c_str());
+    fetchRequested = true; // fetch on boot
+  }
+  
+  // DEBUG: Hard-coded test for cardId (uncomment to test with a specific card without needing the app) ***
+  currentCardId = "21485";
+  fetchRequested = true;
+  Serial.printf("Hard-coded test: fetching card ID: %s\n", currentCardId.c_str());
 
   // Initialize device pintout
   DEV_Module_Init();
@@ -21,7 +40,7 @@ void setup() {
   // Initialize device image
   Image_Init();
   clearPaintDrawAndDisplay(20, 60, "Welcome to Flex Box!");
-  delay(2000);
+  delay(1000);
 
   // --- WiFi Start ---
 
@@ -53,12 +72,18 @@ void setup() {
   draw(20, 65, network_name.c_str());
   EPD_Display(BlackImage);
   
-  delay(2000);
+  delay(1000);
   
   Serial.println(F("WiFi connected!"));
   Serial.println(WiFi.localIP());
 
-  // --- WiFi End ---  
+  // --- WiFi End ---
+  
+  // --- Fetch Begin ---
+
+  fetchCardData(currentCardId, currentGradingCompany, currentGrade);
+
+  // --- Fetch End ---
 
   FreeAndNullifyBlackImage();
 
@@ -68,4 +93,5 @@ void setup() {
 }
 
 void loop() {
+
 }

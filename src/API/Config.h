@@ -1,5 +1,5 @@
 #pragma once
 
-const char* API_BASE;
+extern const char* API_BASE;
 
-const char* PROXY_BEARER;
+extern const char* PROXY_BEARER;
