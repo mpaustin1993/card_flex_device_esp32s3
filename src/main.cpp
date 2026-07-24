@@ -10,6 +10,7 @@
 #include "Image/Image.h"
 #include "API/Fetch.h"
 #include "API/Test.h"
+#include "HTTP/Client.h"
 
 void setup() {
   Serial.begin(115200);  
@@ -69,11 +70,15 @@ void setup() {
 
   // --- WiFi End ---
   
-  // --- Fetch Begin ---
+  // --- HTTP Begin ---
 
-  fetchCardData(currentCardId, currentGradingCompany, currentGrade);
+  String requestUrl = createRequestUrl(currentCardId, currentGradingCompany, currentGrade);
+  HTTPResponse responsePayload = createHttpClientMakeRequestAndReturnResponse(requestUrl);
+  
 
-  // --- Fetch End ---
+
+
+  // --- HTTP End ---
 
   freeAndNullifyBlackImage();
 
