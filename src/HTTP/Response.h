@@ -1,6 +1,6 @@
 #pragma once
 
-#include "HTTP/structs.h"
+#include <Arduino.h>
 
 boolean handleHttpResponseCode(int httpResponseCode);
 

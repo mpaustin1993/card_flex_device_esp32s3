@@ -20,7 +20,7 @@ void setup() {
   PrefsAndCardParams_Init();
   
   // Manually sets card params - uncomment for testing
-  // setCardParamsForTesting();
+  setCardParamsForTesting();
 
   // Initialize device pintout
   DEV_Module_Init();
@@ -72,11 +72,17 @@ void setup() {
   
   // --- HTTP Begin ---
 
-  String requestUrl = createRequestUrl(currentCardId, currentGradingCompany, currentGrade);
-  HTTPResponse httpResponse = createHttpClientMakeRequestAndReturnResponse(requestUrl);
-  if(handleHttpResponseCode(httpResponse.code)){
-    parseHttpResponsePayloadAndDraw(httpResponse.payload, currentGradingCompany, currentGrade);
-  };
+  if(isCardIdSet()){
+    String requestUrl = createRequestUrl(currentCardId, currentGradingCompany, currentGrade);
+    HTTPResponse httpResponse = createHttpClientMakeRequestAndReturnResponse(requestUrl);
+    if(handleHttpResponseCode(httpResponse.code)){
+      parseHttpResponsePayloadAndDraw(httpResponse.payload, currentGradingCompany, currentGrade);
+    };
+  }
+  else {
+    draw(20, 45, "No card select.");
+    draw(20, 65, "Please select a card.");
+  }
 
   // --- HTTP End ---
 

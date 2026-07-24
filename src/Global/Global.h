@@ -12,3 +12,4 @@ extern volatile bool fetchRequested;
 extern Preferences prefs;
 
 void PrefsAndCardParams_Init();
+bool isCardIdSet();

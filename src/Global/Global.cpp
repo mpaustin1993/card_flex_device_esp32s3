@@ -2,7 +2,7 @@
 
 // Global variables
 String currentCardId = "";
-String currentGradingCompany = "";
+String currentGradingCompany = "raw";
 String currentGrade = "";
 
 volatile bool fetchRequested = false;
@@ -21,3 +21,8 @@ void PrefsAndCardParams_Init() {
     fetchRequested = true; // fetch on boot
   }
 }
+
+bool isCardIdSet(){
+  return currentCardId != "";
+}
+
