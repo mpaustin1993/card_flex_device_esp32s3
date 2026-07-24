@@ -9,25 +9,17 @@
 #include "WiFi/WiFi.h"
 #include "Image/Image.h"
 #include "API/Fetch.h"
+#include "API/Test.h"
 
 void setup() {
   Serial.begin(115200);  
   Serial.println("\n\n=== Welcome to Flex Box ===");
 
-  initializePrefsAndSetCardParams();
+  // Initialize preferences and card params
+  PrefsAndCardParams_Init();
   
-  /* DEBUG: Hard-coded test using
-  currentCardId,
-  currentGradingCompany,
-  currentGrade
-  */ 
-
-  currentCardId = "19395";
-  currentGradingCompany = "PSA";
-  currentGrade = "7";
-  fetchRequested = true;
-  Serial.printf("Fetching: card=%s company=%s grade=%s\n",
-      currentCardId.c_str(), currentGradingCompany.c_str(), currentGrade.c_str());
+  // Manually sets card params - uncomment for testing
+  // setCardParamsForTesting();
 
   // Initialize device pintout
   DEV_Module_Init();
@@ -83,7 +75,7 @@ void setup() {
 
   // --- Fetch End ---
 
-  FreeAndNullifyBlackImage();
+  freeAndNullifyBlackImage();
 
   Serial.println("Going to sleep...");
   EPD_Sleep();

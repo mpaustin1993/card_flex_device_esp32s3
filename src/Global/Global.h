@@ -11,4 +11,4 @@ extern String currentGrade;
 extern volatile bool fetchRequested;
 extern Preferences prefs;
 
-void initializePrefsAndSetCardParams();
+void PrefsAndCardParams_Init();

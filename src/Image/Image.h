@@ -2,4 +2,4 @@
 
 void Image_Init();
 
-void FreeAndNullifyBlackImage();
+void freeAndNullifyBlackImage();

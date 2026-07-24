@@ -17,7 +17,7 @@ void Image_Init() {
     clearPaint();
 }
 
-void FreeAndNullifyBlackImage() {
+void freeAndNullifyBlackImage() {
     free(BlackImage);
     BlackImage = NULL;
 }

@@ -9,7 +9,7 @@ volatile bool fetchRequested = false;
 Preferences prefs;
 
 // Initialize Preferences (NVS) and load saved card payload if present
-void initializePrefsAndSetCardParams() {
+void PrefsAndCardParams_Init() {
   prefs.begin("flexbox", false);
   String savedCard = prefs.getString("cardid", "");
   if (savedCard.length() > 0) {
