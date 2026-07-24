@@ -14,22 +14,20 @@ void setup() {
   Serial.begin(115200);  
   Serial.println("\n\n=== Welcome to Flex Box ===");
 
-  // Initialize Preferences (NVS) and load saved card payload if present
-  prefs.begin("flexbox", false);
-  String savedCard = prefs.getString("cardid", "");
-  if (savedCard.length() > 0) {
-    currentCardId = savedCard;
-    currentGradingCompany = prefs.getString("gradco", "");
-    currentGrade = prefs.getString("grade", "");
-    Serial.printf("Loaded saved: card=%s company=%s grade=%s\n",
-      currentCardId.c_str(), currentGradingCompany.c_str(), currentGrade.c_str());
-    fetchRequested = true; // fetch on boot
-  }
+  initializePrefsAndSetCardParams();
   
-  // DEBUG: Hard-coded test for cardId (uncomment to test with a specific card without needing the app) ***
-  currentCardId = "21485";
+  /* DEBUG: Hard-coded test using
+  currentCardId,
+  currentGradingCompany,
+  currentGrade
+  */ 
+
+  currentCardId = "19395";
+  currentGradingCompany = "PSA";
+  currentGrade = "7";
   fetchRequested = true;
-  Serial.printf("Hard-coded test: fetching card ID: %s\n", currentCardId.c_str());
+  Serial.printf("Fetching: card=%s company=%s grade=%s\n",
+      currentCardId.c_str(), currentGradingCompany.c_str(), currentGrade.c_str());
 
   // Initialize device pintout
   DEV_Module_Init();
