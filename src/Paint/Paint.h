@@ -7,6 +7,8 @@ extern UBYTE *BlackImage;
 
 void clearPaint();
 
-void draw(UWORD Xstart, UWORD Ystart, const char * drawString);
+void drawBlackText(UWORD Xstart, UWORD Ystart, const char * drawString);
+
+void drawRedText(UWORD Xstart, UWORD Ystart, const char * drawString);
 
 void clearPaintDrawAndDisplay(UWORD Xstart, UWORD Ystart, const char * drawString);

@@ -12,7 +12,7 @@ boolean handleHttpResponseCode(int httpResponseCode){
     clearPaint();
     char errMsg[32];
     snprintf(errMsg, sizeof(errMsg), "HTTP Err: %d", httpResponseCode);
-    draw(20, 50, errMsg);
+    drawBlackText(20, 50, errMsg);
     EPD_Display(BlackImage);
 
     return false;
@@ -35,11 +35,11 @@ void parseHttpResponsePayloadAndDraw(String httpResponsePayload, String gradingC
       // Card name (row 1)
       const char* nameText = name ? name : "";
       clearPaint();
-      draw(20, 20, nameText);      
+      drawBlackText(20, 16, nameText);
 
       // Episode (row 2) with adaptive font sizing
       const char* episodeText = episode ? episode : "";
-      draw(20, 40, episodeText);
+      drawBlackText(20, 42, episodeText);
 
       // Grading info (row 3) e.g. "PSA 10" or "Raw" for ungraded cards
       char gradeText[32];
@@ -50,7 +50,7 @@ void parseHttpResponsePayloadAndDraw(String httpResponsePayload, String gradingC
         gradingCompanyUpper.toUpperCase();
         snprintf(gradeText, sizeof(gradeText), "%s %s", gradingCompanyUpper.c_str(), grade.c_str());
       }      
-      draw(20, 60, gradeText);      
+      drawBlackText(20, 68, gradeText);
 
       // Price section (row 4)
       const char* priceText = priceStr ? priceStr : "0.00";
@@ -60,7 +60,7 @@ void parseHttpResponsePayloadAndDraw(String httpResponsePayload, String gradingC
       } else {
         snprintf(priceWithDollar, sizeof(priceWithDollar), "$%s", priceText);
       }
-      draw(20, 80, priceWithDollar);
+      drawRedText(20, 94, priceWithDollar);
       EPD_Display(BlackImage);
 
     } else {

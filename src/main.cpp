@@ -42,9 +42,9 @@ void setup() {
   // Check if WiFi credentials are saved
   if(!hasSavedWiFiCredentials()) {
     clearPaint();
-    draw(20, 30, "Please refer to");
-    draw(20, 50, "instructions to");
-    draw(20, 70, "setup WiFi.");
+    drawBlackText(20, 26, "Please refer to");
+    drawBlackText(20, 52, "instructions to");
+    drawBlackText(20, 78, "setup WiFi.");
     EPD_Display(BlackImage);    
   } else {
     // Has saved credentials - show connecting message
@@ -59,8 +59,8 @@ void setup() {
 
   String network_name = WiFi.SSID() + ".";
   clearPaint();  
-  draw(20, 45, "Connected to...");
-  draw(20, 65, network_name.c_str());
+  drawBlackText(20, 42, "Connected to...");
+  drawBlackText(20, 68, network_name.c_str());
   EPD_Display(BlackImage);
   
   delay(1000);
@@ -80,8 +80,8 @@ void setup() {
     };
   }
   else {
-    draw(20, 45, "No card select.");
-    draw(20, 65, "Please select a card.");
+    drawBlackText(20, 42, "No card select.");
+    drawBlackText(20, 68, "Please select a card.");
   }
 
   // --- HTTP End ---
