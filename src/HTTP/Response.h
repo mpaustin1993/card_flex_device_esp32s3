@@ -2,4 +2,6 @@
 
 #include "HTTP/structs.h"
 
-boolean handleHttpResponse(HTTPResponse httpResponse);
+boolean handleHttpResponseCode(int httpResponseCode);
+
+void parseHttpResponsePayloadAndDraw(String httpResponsePayload, String gradingCompany, String grade);

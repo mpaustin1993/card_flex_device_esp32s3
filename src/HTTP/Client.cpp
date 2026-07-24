@@ -14,8 +14,9 @@ String createRequestUrl(String cardId, String gradingCompany, String grade){
     return requestUrl;
 };
 
-HTTPResponse createHttpClientMakeRequestAndReturnResponse(String requestUrl){    
-    wifiClientSecure.setInsecure(); // skip cert verification for now
+HTTPResponse createHttpClientMakeRequestAndReturnResponse(String requestUrl){
+    // Skip cert verification for now    
+    wifiClientSecure.setInsecure(); 
 
     httpClient.setTimeout(8000);
     if (!httpClient.begin(wifiClientSecure, requestUrl)) {
@@ -34,14 +35,17 @@ HTTPResponse createHttpClientMakeRequestAndReturnResponse(String requestUrl){
     Serial.println(F("TLS: insecure (no cert verification)"));
     Serial.println(F("--- End HTTP Request Debug ---"));
 
+    // Get and print HTTP Response Code
     int httpResponseCode = httpClient.GET();
     Serial.printf("HTTP Response Code: %d\n", httpResponseCode);
   
+    // Get and print HTTP Response payload
     String httpResponsePayload = httpClient.getString();
     Serial.println(F("--- HTTP Response Start ---"));
     Serial.println(httpResponsePayload);
     Serial.println(F("--- HTTP Response End ---"));
 
+    // Release HTTP Client instance
     httpClient.end(); 
 
     return {code: httpResponseCode, payload: httpResponsePayload};

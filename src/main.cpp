@@ -8,9 +8,9 @@
 #include "Paint/Paint.h"
 #include "WiFi/WiFi.h"
 #include "Image/Image.h"
-#include "API/Fetch.h"
-#include "API/Test.h"
 #include "HTTP/Client.h"
+#include "HTTP/Response.h"
+#include "HTTP/Test.h"
 
 void setup() {
   Serial.begin(115200);  
@@ -73,10 +73,10 @@ void setup() {
   // --- HTTP Begin ---
 
   String requestUrl = createRequestUrl(currentCardId, currentGradingCompany, currentGrade);
-  HTTPResponse responsePayload = createHttpClientMakeRequestAndReturnResponse(requestUrl);
-  
-
-
+  HTTPResponse httpResponse = createHttpClientMakeRequestAndReturnResponse(requestUrl);
+  if(handleHttpResponseCode(httpResponse.code)){
+    parseHttpResponsePayloadAndDraw(httpResponse.payload, currentGradingCompany, currentGrade);
+  };
 
   // --- HTTP End ---
 
