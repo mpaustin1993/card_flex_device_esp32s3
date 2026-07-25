@@ -3,17 +3,19 @@
 #include <Arduino.h>
 #include <Preferences.h>
 
-// BLE UUIDs
-extern String SERVICE_UUID;
-extern String CARD_ID_CHAR_UUID;
+// BLE Globals
+constexpr const char* SERVICE_UUID;
+constexpr const char* CARD_ID_CHAR_UUID;
 
-// Global variables
+// Card fetching Globals
 extern String currentCardId;
 extern String currentGradingCompany;
 extern String currentGrade;
 
 extern volatile bool isFetchRequested;
 extern Preferences preferences;
+
+// Global functions
 
 void PrefsAndCardParams_Init();
 bool isCardIdSet();
