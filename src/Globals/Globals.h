@@ -6,6 +6,8 @@
 // BLE Globals
 constexpr const char* SERVICE_UUID;
 constexpr const char* CARD_ID_CHAR_UUID;
+extern bool isDeviceConnected;
+extern String deviceNameStr;
 
 // Card fetching Globals
 extern String currentCardId;
@@ -18,4 +20,4 @@ extern Preferences preferences;
 // Global functions
 
 void PrefsAndCardParams_Init();
-bool isCardIdSet();
+bool isCurrentCardIdSet();

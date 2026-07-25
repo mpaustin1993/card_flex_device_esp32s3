@@ -6,8 +6,9 @@
 #include "Globals/Globals.h"
 #include "EPD/EPD.h"
 #include "Paint/Paint.h"
-#include "WiFi/WiFi.h"
 #include "Image/Image.h"
+#include "WiFi/WiFi.h"
+#include "BLE/BLE.h"
 #include "HTTP/Client.h"
 #include "HTTP/Response.h"
 #include "HTTP/Test.h"
@@ -79,10 +80,25 @@ void setup() {
   Serial.println(WiFi.localIP());
 
   // --- WiFi End ---
+
+  // --- BLE Begin ---
+
+  // Initialize BLE with unique device name
+  Serial.println("Starting BLE...");
+  uint64_t chipid = ESP.getEfuseMac();
+  String deviceName = "Flex Box " + String((uint16_t)(chipid >> 32), HEX);
+  deviceName.toUpperCase();
+  
+  deviceNameStr = deviceName;
+  Serial.printf("BLE Name: %s\n", deviceName.c_str());
+  createAndStartBLEServer();
+  Serial.println("BLE advertising started");
+
+  // --- BLE End ---
   
   // --- HTTP Begin ---
 
-  if(isCardIdSet()){
+  if(isCurrentCardIdSet()){
     String requestUrl = createRequestUrl(currentCardId, currentGradingCompany, currentGrade);
     HTTPResponse httpResponse = createHttpClientMakeRequestAndReturnResponse(requestUrl);
     if(handleHttpResponseCode(httpResponse.code)){
@@ -104,5 +120,16 @@ void setup() {
 }
 
 void loop() {
-
+  // Process any deferred fetch requests (triggered by BLE write callback)
+  if (isFetchRequested) {
+    isFetchRequested = false;
+    if (isCurrentCardIdSet()) {
+      String requestUrl = createRequestUrl(currentCardId, currentGradingCompany, currentGrade);
+      HTTPResponse httpResponse = createHttpClientMakeRequestAndReturnResponse(requestUrl);
+      if(handleHttpResponseCode(httpResponse.code)){
+        parseHttpResponsePayloadAndDraw(httpResponse.payload, currentGradingCompany, currentGrade);
+      };
+    }
+  }
+  delay(10);
 }
