@@ -30,7 +30,11 @@ void setup() {
 
   // Initialize device image
   Image_Init();
-  clearPaintDrawAndDisplay(20, 60, "Welcome to Flex Box!");
+
+  clearPaint();
+  drawBlackText(20, 42, "Welcome to");
+  drawBlackText(20, 68, "Flex Box!");    
+  EPD_Display(BlackImage);
   delay(1000);
 
   // --- WiFi Start ---
@@ -48,18 +52,24 @@ void setup() {
     EPD_Display(BlackImage);    
   } else {
     // Has saved credentials - show connecting message
-    clearPaintDrawAndDisplay(20, 60, "Connecting to Wifi...");
+    clearPaint();
+    drawBlackText(20, 42, "Connecting to");
+    drawBlackText(20, 68, "WiFi...");    
+    EPD_Display(BlackImage);
   } 
   
   if(!connectToWiFi()) {
-    clearPaintDrawAndDisplay(20, 60, "WiFi connection failed!");
+    clearPaint();
+    drawBlackText(20, 42, "WiFi connection");
+    drawBlackText(20, 68, "failed!");    
+    EPD_Display(BlackImage);
     Serial.println("WiFi connection failed, halting.");
     return;
   }
 
   String network_name = WiFi.SSID() + ".";
   clearPaint();  
-  drawBlackText(20, 42, "Connected to...");
+  drawBlackText(20, 42, "Connected to");
   drawBlackText(20, 68, network_name.c_str());
   EPD_Display(BlackImage);
   
@@ -80,7 +90,7 @@ void setup() {
     };
   }
   else {
-    drawBlackText(20, 42, "No card select.");
+    drawBlackText(20, 42, "No card selected.");
     drawBlackText(20, 68, "Please select a card.");
   }
 
