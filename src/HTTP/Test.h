@@ -1,5 +1,5 @@
 #pragma once
 
-#include "Global/Global.h"
+#include "Globals/Globals.h"
 
 void setCardParamsForTesting();

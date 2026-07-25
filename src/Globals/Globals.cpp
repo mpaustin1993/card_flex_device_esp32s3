@@ -1,24 +1,24 @@
-#include <Global/Global.h>
+#include <Globals/Globals.h>
 
-// Global variables
+// Globals variables
 String currentCardId = "";
 String currentGradingCompany = "raw";
 String currentGrade = "";
 
-volatile bool fetchRequested = false;
-Preferences prefs;
+volatile bool isFetchRequested = false;
+Preferences preferences;
 
 // Initialize Preferences (NVS) and load saved card payload if present
 void PrefsAndCardParams_Init() {
-  prefs.begin("flexbox", false);
-  String savedCard = prefs.getString("cardid", "");
+  preferences.begin("flexbox", false);
+  String savedCard = preferences.getString("cardid", "");
   if (savedCard.length() > 0) {
     currentCardId = savedCard;
-    currentGradingCompany = prefs.getString("gradco", "");
-    currentGrade = prefs.getString("grade", "");
+    currentGradingCompany = preferences.getString("gradco", "");
+    currentGrade = preferences.getString("grade", "");
     Serial.printf("Loaded saved: card=%s company=%s grade=%s\n",
       currentCardId.c_str(), currentGradingCompany.c_str(), currentGrade.c_str());
-    fetchRequested = true; // fetch on boot
+    isFetchRequested = true; // fetch on boot
   }
 }
 

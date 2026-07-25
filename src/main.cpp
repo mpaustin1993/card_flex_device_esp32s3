@@ -3,7 +3,7 @@
 #include "DEV_Config.h"
 #include "EPD_2in13g_V2.h"
 #include "GUI_Paint.h"
-#include "Global/Global.h"
+#include "Globals/Globals.h"
 #include "EPD/EPD.h"
 #include "Paint/Paint.h"
 #include "WiFi/WiFi.h"
