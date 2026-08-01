@@ -98,6 +98,9 @@ void setup() {
   
   // --- HTTP Begin ---
 
+  // The boot fetch is handled right here, so clear the flag before loop() sees it
+  isFetchRequested = false;
+
   if(isCurrentCardIdSet()){
     String requestUrl = createRequestUrl(currentCardId, currentGradingCompany, currentGrade);
     HTTPResponse httpResponse = createHttpClientMakeRequestAndReturnResponse(requestUrl);
@@ -112,8 +115,7 @@ void setup() {
 
   // --- HTTP End ---
 
-  freeAndNullifyBlackImage();
-
+  // Keep the image buffer allocated - loop() redraws into it on every BLE fetch
   Serial.println("Going to sleep...");
   EPD_Sleep();
   Serial.println("Message drawn, display hibernating");
@@ -126,9 +128,12 @@ void loop() {
     if (isCurrentCardIdSet()) {
       String requestUrl = createRequestUrl(currentCardId, currentGradingCompany, currentGrade);
       HTTPResponse httpResponse = createHttpClientMakeRequestAndReturnResponse(requestUrl);
+      // Wake the panel back up - setup() put it to sleep after the boot draw
+      EPD_Init();
       if(handleHttpResponseCode(httpResponse.code)){
         parseHttpResponsePayloadAndDraw(httpResponse.payload, currentGradingCompany, currentGrade);
       };
+      EPD_Sleep();
     }
   }
   delay(10);

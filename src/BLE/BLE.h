@@ -6,10 +6,10 @@
 #include "Globals/Globals.h"
 
 // BLE Server Callbacks
-class MyServerCallbacks: public BLEServerCallbacks {};
+class MyServerCallbacks;
 
 // BLE Characteristic Callbacks - Receive card payload from app: <card_id>|<grading_company>|<grade>
-class CardIdCallbacks: public BLECharacteristicCallbacks {};
+class CardIdCallbacks;
 
 // Create and start BLE server/characteristics
 void createAndStartBLEServer();

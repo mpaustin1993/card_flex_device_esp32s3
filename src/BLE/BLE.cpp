@@ -62,7 +62,7 @@ void createAndStartBLEServer() {
   BLEAdvertisementData advData;
   BLEAdvertisementData scanResp;
   pAdvertising->addServiceUUID(BLEUUID(SERVICE_UUID));
-  std::string mfr = "FlexBox;fw=v0.1";
+  String mfr = "FlexBox;fw=v0.1";
   advData.setManufacturerData(mfr);
   scanResp.setName(deviceNameStr.c_str());
   pAdvertising->setAdvertisementData(advData);
